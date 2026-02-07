@@ -1,0 +1,1 @@
+workflow=report_q4_financial; message={"goal": "请分析 workspace/source_1.md 并生成报告", "input_paths": ["workspace/source_1.md"], "use_web": false, "out": "runs/6de6b74c0837/report.md"}

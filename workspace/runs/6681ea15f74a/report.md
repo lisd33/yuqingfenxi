@@ -1,0 +1,1 @@
+workflow=report_q4_financial; message={"goal": "请联网搜索并生成报告", "input_paths": [], "use_web": true, "out": "runs/6681ea15f74a/report.md"}

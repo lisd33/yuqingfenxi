@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+*.pyc
+.env
+workspace
+workspace2
+workspace3
+tests

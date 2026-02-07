@@ -1,0 +1,1 @@
+workflow=report_q4_financial; message={"goal": "请分析并输出总结", "input_paths": [], "use_web": false, "out": "runs/54ade214b764/report.md"}
