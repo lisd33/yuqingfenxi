@@ -1,1 +1,0 @@
-{"approved": ["chart_2", "chart_3", "chart_4", "chart_5", "chart_6"], "rejected": [{"chart_id": "chart_1", "reason": "data missing", "table_fallback": {"title": "GDP and Growth Rate (2025)", "rows": [["GDP Total", "14210", "billion RMB"], ["GDP Growth Rate", "6.1", "%"]]}}]}

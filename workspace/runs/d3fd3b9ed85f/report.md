@@ -1,0 +1,1 @@
+workflow=yuqing_public_opinion_report; message={"goal": "请分析 workspace/source_1.md 并生成报告", "input_paths": ["workspace/source_1.md"], "use_web": false, "out": "runs/d3fd3b9ed85f/report.md"}

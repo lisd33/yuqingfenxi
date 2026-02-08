@@ -973,8 +973,8 @@ def create_app(
 
     workspace_root = _resolve_workspace_root(workspace_dir)
     configured_api_key = api_key or os.getenv("OPENAI_COMPAT_API_KEY", "")
-    configured_model = default_model or os.getenv("OPENAI_COMPAT_MODEL", "knowdeep-report")
-    configured_workflow_id = workflow_id or os.getenv("OPENAI_COMPAT_WORKFLOW_ID", "report_q4_financial")
+    configured_model = default_model or os.getenv("OPENAI_COMPAT_MODEL", "舆情分析-报告")
+    configured_workflow_id = workflow_id or os.getenv("OPENAI_COMPAT_WORKFLOW_ID", "yuqing_public_opinion_report")
     web_mode = os.getenv("OPENAI_COMPAT_WEB_MODE", "auto")
     default_use_web = os.getenv("KNOWDEEP_AGENTOS_DEFAULT_USE_WEB", "false").strip().lower() in (
         "1",
@@ -989,7 +989,7 @@ def create_app(
         workspace_root=workspace_root,
     )
 
-    app = FastAPI(title="KnowDeep OpenAI-Compatible API", version="0.1.0")
+    app = FastAPI(title="YuqingFenxi OpenAI-Compatible API", version="0.1.0")
     app.mount("/workspace", StaticFiles(directory=str(workspace_root)), name="workspace_static")
 
     @app.get("/health")
@@ -1006,7 +1006,7 @@ def create_app(
                     "id": configured_model,
                     "object": "model",
                     "created": now,
-                    "owned_by": "knowdeep",
+                    "owned_by": "yuqingfenxi",
                 }
             ],
         }

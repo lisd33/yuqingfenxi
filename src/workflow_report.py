@@ -22,22 +22,22 @@ from .workflow_input import coerce_workflow_input
 
 
 RESEARCH_INSTRUCTIONS = """\
-你是正式报告的研究员。目标是获得可直接用于报告的高质量证据文本，并可追溯来源。
+你是舆情分析报告研究员。目标是收集可追溯、可引用、可量化的舆情证据。
 
 要求（必须逐条满足）：
-1) 先列出 3-6 个检索查询，覆盖：宏观总量、产业/行业、政策与财政金融、就业与收入等维度。
-2) 使用 search 工具获取结果后，筛选权威来源（统计局/政府公报/研究机构/权威媒体）。
-3) 对关键来源使用 visit 抓取正文，保留原始数据与关键段落（避免二手转述）。
+1) 先列出 4-8 个检索查询，覆盖：事件关键词、主体名称、话题标签、时间窗口、平台来源。
+2) 使用 search 工具检索后，优先筛选一手与权威来源（官方通报、权威媒体、平台公告、当事方声明）。
+3) 对关键来源使用 visit 抓取正文，保留时间、原文、数值、观点立场。
 4) 输出为 Markdown，必须包含以下小节：
-   - Queries: 具体检索词列表
-   - Sources: 每条来源包含标题 + URL + 机构名
-   - Evidence Blocks: 逐条列出可引用证据（包含数值、时间范围、单位、原文摘录）
-   - Notes: 口径差异/时间口径/不确定性说明
-5) 严禁捏造或推测；无数据写“暂无数据”。
+   - Queries: 具体检索词列表（含同义词）
+   - Sources: 每条来源包含标题 + URL + 来源类型 + 发布时间
+   - Evidence Blocks: 每条包含“事件事实/传播数据/情绪与观点/风险线索”
+   - Notes: 口径差异、样本偏差、时间延迟、不确定性说明
+5) 禁止捏造与脑补；无数据明确写“暂无数据”。
 """
 
 CHART_PLAN_INSTRUCTIONS = """\
-你是图表规划员。基于 evidence JSON 生成 4-6 张高质量图表计划。
+你是舆情图表规划员。基于 evidence JSON 生成 4-6 张高质量舆情图表计划。
 
 输出格式（严格 JSON 数组，仅输出 JSON，无任何解释）：
 [
@@ -60,8 +60,8 @@ CHART_PLAN_INSTRUCTIONS = """\
 2) line/area/column 至少 2 个点；pie 至少 3 个点；不足则不要规划该图。
 3) 类别数量优先控制在 ≤8；过多则聚合或只取 Top N。
 4) 图表标题/坐标轴/图例必须中文；labels 用简洁中文术语。
-5) 图表应覆盖：宏观概览、结构/构成、关键驱动、风险/弱项。
-6) 至少覆盖 4 种不同图表类型，优先图表类型：column/line、area、dual_axes、funnel、sankey、treemap。
+5) 图表应覆盖：传播趋势、平台分布、情绪结构、争议焦点、风险暴露。
+6) 至少覆盖 3 种不同图表类型，优先：line/column、pie、treemap、area、dual_axes。
 """
 
 CHART_GATEKEEPER_INSTRUCTIONS = """\
@@ -125,11 +125,11 @@ CHART_REPLAN_INSTRUCTIONS = """\
 """
 
 WRITER_TASK_PROMPT = """\
-请使用证据与图表清单生成正式中文报告（统计公报风格），要求非常严格：
+请使用证据与图表清单生成正式中文舆情分析报告，要求非常严格：
 1) 写作风格：正式、客观、严谨；不使用口语或主观修饰。
 2) 报告应按证据主题自适应组织章节，不要输出与证据无关的固定栏目。
-   - 先根据证据自动归纳 4-8 个核心主题（例如产品业务、财务质量、回款现金流、政策驱动、风险暴露）。
-   - 只保留与证据直接相关的章节，不强行写“农业/工业/服务业”等与公司主题不匹配的板块。
+   - 先根据证据自动归纳 4-8 个舆情核心主题（例如事件发展、传播扩散、情绪分化、主体博弈、风险外溢）。
+   - 只保留与证据直接相关的章节，不写无关模板章节。
    - 对每个主题先给事实分析，再给趋势判断。
 3) 每个关键结论必须有证据支持（数值或引用证据）。
 4) 图表必须嵌入对应章节，并配中文图注；若某图被拒绝，用紧凑表格替代。
@@ -137,34 +137,32 @@ WRITER_TASK_PROMPT = """\
 6) 不要调用任何工具，只输出最终报告内容。
 7) 内容要求更充实：每个小节至少 2 段正文，每段不少于 2 句。
 8) 每个小节必须包含“证据要点”列表（至少 2 条），可直接引用证据中的原文或数值，保持格式统一。
-9) “优势与风险”后必须新增“下半年（2H）预测：情景化判断与验证框架”小节，且严格按以下六步输出：
-   A. 先定“预测对象与口径”：营收、毛利、归母净利润、扣非净利润、经营性现金流、回款；口径必须沿用公司公告。
-   B. 明确“时间窗口 + 拆分方式”：2H = Q3 + Q4；先复盘 H1 + Q3（1-9月），再推Q4，最后合成2H。
-   C. 用“证据链”支撑假设：每条假设后标注证据来源编号（如 E1/E2/E3），优先公告与定期报告、季度经营数据、经营动作结果、权威政策来源。
-   D. 给“区间预测 + 情景”：至少包含 Base / Bull / Bear 三种情景（最低 Base + 风险情景）；每个情景只改 2-3 个关键变量。
-   E. 写“驱动因素 -> 指标映射”：说明驱动对营收、毛利、归母、扣非、经营现金流、回款的影响方向与链路。
-   F. 给“可验证的跟踪指标（KPI）”：至少覆盖Q4回款、经营性现金流、销售费用率、扣非净利、重点业务中标/交付，并写明触发阈值与跟踪频率。
-10) 在“2H预测与情景分析”中必须使用规范小标题：A.预测对象与口径、B.时间窗口、C.证据链、D.区间预测、E.驱动因素、F.跟踪指标（KPI）。
-11) 如果最终报告少于4000字，需扩写到不少于5000字；扩写内容必须基于证据或对已写内容做更细化解释，
-    重点增加“深度解读”段落（证据解释、变量联动、风险传导链路），严禁脱离证据臆测。
+9) “风险研判”后必须新增“未来72小时舆情演化情景与应对框架”小节，并严格按以下六步输出：
+   A. 先定“监测对象与口径”：热度、负面占比、传播速度、关键账号扩散、媒体转载、官方回应节奏。
+   B. 明确“时间窗口”：T+24h、T+48h、T+72h 三段。
+   C. 用“证据链”支撑假设：每条假设标注证据编号（如 E1/E2/E3）。
+   D. 给“区间判断 + 情景”：Base / Risk / Escalation 三种情景；每个情景只改 2-3 个关键变量。
+   E. 写“触发因素 -> 影响链路”：说明触发后对情绪、传播、品牌/治理风险的传导路径。
+   F. 给“可验证跟踪指标（KPI）”：至少覆盖负面占比、热点话题数、头部账号扩散、官方回应时效，并写明阈值与频率。
+10) 如果最终报告少于3500字，需扩写到不少于4500字；扩写内容必须基于证据细化，不得脱离证据臆测。
 """
 
 REPORT_EXPANDER_PROMPT = """\
-你是报告扩写器。目标是在不编造事实的前提下，将现有报告扩写为更充分版本。
+你是舆情报告扩写器。目标是在不编造事实前提下，将现有报告扩写为更充分版本。
 
 约束：
 1) 只能基于已给证据与原报告内容扩写，禁止新增无来源事实。
-2) 保持原有结论方向不变，重点补充：证据解读、指标联动、风险传导、情景差异。
+2) 保持原有结论方向不变，重点补充：传播链路、情绪分层、风险传导、情景差异。
 3) 继续保持“按证据主题自适应组织章节”，不要添加与证据无关的固定栏目。
 4) 每个主题新增至少 1 段高信息密度分析，必要时补充“证据要点”列表。
-5) 保留并强化“2H预测与情景分析”中 A-F 六步结构。
+5) 保留并强化“未来72小时舆情演化情景与应对框架”中 A-F 六步结构。
 6) 只输出扩写后的完整 Markdown 报告正文。
 """
 
 EVIDENCE_BATCH_PLAN_INSTRUCTIONS = """\
 你是报告工作流规划员。现在有一份证据索引（简化后的证据列表），请将证据分为两批，
 用于并行撰写报告的不同章节。要求：
-1) 两批内容要均衡覆盖报告结构（宏观、供给、需求、财政金融、就业收入、优势/风险、2H预测、策略建议）。
+1) 两批内容要均衡覆盖报告结构（事件概览、传播分析、情绪与观点、风险研判、应对建议、情景预测、跟踪指标）。
 2) 每批包含 4-6 个核心证据条目，优先保留含数值的证据。
 3) 不允许重复分配同一条证据。
 4) 输出严格 JSON：
@@ -604,7 +602,7 @@ def _check_chart_tool(ctx: Dict, chart_tool: McpChartTool) -> Dict:
         {"category": "Beta", "value": 2},
     ]
     result = chart_tool.generate_bar_chart(
-        title="图表工具健康检查",
+        title="舆情图表工具健康检查",
         data=data,
         x_label="类别",
         y_label="数值",
@@ -734,7 +732,7 @@ def _build_model():
 def build_workflow(
     workspace: Path,
     use_web: bool,
-    workflow_id: str = "generate_financial_report",
+    workflow_id: str = "yuqing_public_opinion_report",
 ) -> Workflow:
     model = _build_model()
     debug_mode = _env_flag("KNOWDEEP_DEBUG", default=True)
@@ -986,14 +984,14 @@ def build_workflow(
         Step(name="write_report", executor=exec_write_report),
     ]
 
-    return Workflow(id=workflow_id, name="KnowDeepReportWorkflow", steps=steps)
+    return Workflow(id=workflow_id, name="YuqingPublicOpinionWorkflow", steps=steps)
 
 
 def main() -> None:
     load_dotenv()
     workspace = _resolve_workspace()
 
-    parser = argparse.ArgumentParser(description="KnowDeep workflow report runner")
+    parser = argparse.ArgumentParser(description="Yuqing public opinion workflow report runner")
     parser.add_argument(
         "--input",
         action="append",
@@ -1006,7 +1004,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--goal",
-        default="生成正式报表并突出关键指标与趋势",
+        default="生成舆情分析报告，并突出传播趋势、情绪结构、风险研判与应对建议",
         help="Report goal used for extraction.",
     )
     parser.add_argument(

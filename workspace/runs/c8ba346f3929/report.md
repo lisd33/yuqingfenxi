@@ -1,1 +1,0 @@
-workflow=report_q4_financial; message={"goal": "请基于上传文件分析", "input_paths": [], "use_web": false, "out": "runs/c8ba346f3929/report.md"}

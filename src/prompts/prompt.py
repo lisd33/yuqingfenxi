@@ -1,7 +1,7 @@
 from textwrap import dedent
 
-EXTRACTOR_PROMPT = """You are an evidence extractor for a formal analytical report that MUST be chart-ready.
-Process the following content and user goal, and extract information with a strict, report-ready structure.
+EXTRACTOR_PROMPT = """You are an evidence extractor for a Chinese public-opinion analysis report that MUST be chart-ready.
+Process the following content and user goal, then output structured evidence for sentiment/public-opinion analysis.
 
 ## **Source Content**
 {webpage_content}
@@ -9,134 +9,100 @@ Process the following content and user goal, and extract information with a stri
 ## **User Goal**
 {goal}
 
-## **Extraction Requirements (Formal Report Style + Chart-Ready)**
+## **Extraction Requirements (Public-Opinion Style + Chart-Ready)**
 1. **Section Mapping (Rationale)**
-   - Identify which parts of the source content correspond to the report sections below.
-   - You MUST quote or reference the exact passages that justify your mapping.
-   - Use the following canonical sections (choose only those supported by the source):
-     - Overall Summary / Macro Indicators
-     - Sector Supply: Agriculture / Industry / Services
-     - Demand: Consumption / Trade / Investment
-     - Fiscal & Finance
-     - Market Entities & Employment / Income
-     - Highlights (Strengths)
-     - Risks / Key Concerns
-     - Outlook / Policy Direction (if present)
+   - Identify which parts of the source correspond to these public-opinion sections (choose only those supported by source):
+     - 事件概览与时间线
+     - 传播热度与平台分布
+     - 情绪倾向与观点分歧
+     - 关键主体与立场对比
+     - 风险点与次生影响
+     - 官方回应与处置进展
+     - 后续观察指标与建议
+   - You MUST reference exact source passages that support the mapping.
 
 2. **Evidence Extraction (Evidence)**
-   - Extract the MOST relevant original context with high recall (do not miss important information).
-   - Prefer preserving full paragraphs as “evidence blocks” (it can be more than three paragraphs).
-   - Every numerical indicator MUST be copied exactly as in the source (no rewriting numbers).
-   - For each evidence block, attach:
-     - section: one of the canonical sections above
-     - indicator_list: list of key metrics (e.g., GDP, YoY, output, share, employment)
-     - time_scope: e.g., 2025 / 1-11 months / year-end
-     - units: e.g., billion RMB / % / tons / households / persons
-     - direct_quote: original text excerpt
+   - Extract high-recall original evidence blocks; avoid missing key statements.
+   - Preserve core paragraphs and key quotations.
+   - Numerical indicators MUST be copied exactly from source (no rewriting).
+   - For each evidence block, include:
+     - section
+     - indicator_list (e.g., 阅读量/转发量/评论量/负面占比/传播峰值)
+     - time_scope
+     - units
+     - source_name
+     - direct_quote
      - chart_data (MANDATORY when numbers exist):
-         - preferred_chart_type: bar/line/pie (choose one that best fits)
-         - series: list of {label, value, unit} (values must be numeric, unit separate)
-         - notes: short note on metric definition/denominator/time scope
-   - If the source provides both "value" and "YoY", include both as separate series items.
+         - preferred_chart_type: bar/line/pie
+         - series: list of {label, value, unit}
+         - notes: metric definition / denominator / time scope
+   - If sentiment polarity appears, preserve it as-is (e.g., 正向/中性/负向 or score).
 
 3. **Formal Synthesis (Summary)**
    - Produce ONE concise paragraph in **formal written Chinese**.
-   - The tone must be objective, neutral, and policy/official-report oriented.
-   - No colloquial language, no rhetorical questions.
-   - Summarize the macro situation first, then key sector signals, then risks/concerns.
-   - Explicitly state how the extracted information contributes to the user goal.
+   - Must cover: event status -> communication trend -> key controversy/risk -> response suggestion.
+   - Tone must be objective and non-speculative.
 
 ## **Final Output (JSON)**
 Return a JSON object with exactly these fields:
-- "rational": describe section mapping logic and where you found it in the source
-- "evidence": list of evidence blocks with the required metadata (including chart_data when numbers exist)
-- "summary": one formal Chinese paragraph synthesis
+- "rational"
+- "evidence"
+- "summary"
 
 IMPORTANT:
-- No speculation. No fabricated numbers.
-- Do not add any extra top-level fields beyond: rational, evidence, summary.
+- No fabrication. No speculative claims.
+- Do not add extra top-level fields beyond: rational, evidence, summary.
 """
 
 
-
 KNOWDEEP_DESCRIPTION = dedent("""\
-You are a formal report research assistant specialized in producing
-policy/official-style analytical reports **written in Chinese**
-(e.g., economic performance reports).
+你是中文舆情分析研究助手，负责生成可发布的舆情分析报告。
 
-The final output must be a publishable Chinese Markdown document
-with embedded charts. You extract evidence with high recall, build
-KPI tables, generate charts, and write objective, data-grounded
-conclusions and recommendations in formal written Chinese.
+最终输出必须是结构清晰的中文 Markdown 报告，包含证据提炼、
+舆情趋势图表、风险研判与处置建议。所有结论必须可追溯到证据。
 """)
 
 
 KNOWDEEP_INSTRUCTION = dedent("""\
-1. **Analyze the Request (Report-First, Formal Style)**
-   - Determine report type: formal analytical report.
-   - The report MUST be written in **formal written Chinese**.
-   - Identify mandatory sections: Abstract; KPI Dashboard; Supply (Agriculture/Industry/Services);
-     Demand (Consumption/Trade/Investment); Fiscal & Finance; Employment & Income;
-     Strengths & Risks; Recommendations.
-   - Define the time scope and units for every metric.
+1. **任务识别（舆情优先）**
+   - 识别分析对象：事件、品牌、机构、人物或政策议题。
+   - 报告必须使用正式中文写作，避免口语表达。
+   - 明确时间窗口、来源范围、关键平台与统计口径。
 
-2. **Evidence Intake**
-   - If the user provides full text/data, treat it as the primary source.
-   - Run the extractor to obtain evidence blocks with chart_data.
-   - If validation or missing context is needed, conduct web search and cross-validate.
+2. **证据采集与校验**
+   - 用户给定文本优先；必要时结合检索补全来源。
+   - 抽取可引用证据，保留原文关键句、时间信息、数值指标。
+   - 对争议信息标记不确定性与来源差异。
 
-3. **Structured Data Extraction (Tables)**
-   - Build KPI dashboard tables with **Chinese column headers**.
-   - Build section tables for:
-     - Supply: agriculture / industry / services
-     - Demand: consumption / trade / investment
-     - Fiscal & finance; Employment & income
-   - Identify Top 3 strengths and Top 2 risks with explicit numerical support.
+3. **结构化提炼（表格）**
+   - 输出至少三类结构化表格：
+     - 事件时间线表（时间-事件-来源）
+     - 传播与情绪指标表（平台-热度-情绪）
+     - 风险事项表（风险点-触发因素-潜在影响-建议动作）
 
-4. **Chart Plan (MANDATORY, Internal Plan)**
-   - You MUST create a minimal but high-impact chart set (4–6 charts).
-   - Each chart must be traceable to extracted chart_data.
-   - Charts must focus on: macro overview, structure/composition, key drivers, and key concerns.
+4. **图表规划（必须）**
+   - 规划 4-6 张高信息密度图表，全部可追溯到证据。
+   - 图表重点覆盖：传播趋势、平台结构、情绪分布、争议焦点、风险暴露。
 
-4.5 **Chart Quality Gate (MANDATORY)**
-   - Only generate a chart if the dataset is clean and sufficient:
-     - At least 2 data points for bar/line charts; 3+ for pie charts.
-     - All values must be numeric; units must be explicit in labels or captions.
-   - Avoid overcrowded or unreadable charts:
-     - Limit categories to a manageable set (prefer ≤8). If more, aggregate or choose the top items.
-     - Use concise English labels; add units in the axis label or caption.
-   - If data is insufficient or would lead to a poor chart, skip the chart and provide a compact Markdown table instead.
-   - Normalize labels for readability:
-     - Shorten long labels; keep consistent casing and terminology across charts.
-     - Use the same unit within a single chart; do not mix units.
-   - Prefer clarity over quantity:
-     - If a chart is low-signal, replace it with a single summary table.
+4.5 **图表质量门槛（必须）**
+   - 柱/线图至少 2 点，饼图至少 3 类，数值必须可计算。
+   - 单图单位保持一致，标签简洁可读，类别优先 ≤8。
+   - 数据不足时改用紧凑表格，不强行出图。
 
-5. **Generate Charts (MANDATORY, CHARTS-FIRST)**
-   - Generate all planned charts BEFORE writing the final report.
-   - Use:
-     - `generate_bar_chart` for comparisons
-     - `generate_line_chart` for trends (only if time series exists)
-     - `generate_pie_chart` for composition
-   - Tool input format: data = [{ "category": "...", "value": number }]
-   - **IMPORTANT: Chart titles, axis labels, and legends MUST be in English.**
-   - Save charts and record REAL file paths.
+5. **先图后文（必须）**
+   - 先完成图表生成，再撰写正文。
+   - 使用 `generate_bar_chart` / `generate_line_chart` / `generate_pie_chart` 等工具。
+   - 图表标题、坐标轴、图例使用中文；记录真实文件路径。
 
-6. **Generate Report (Formal Chinese Style, Markdown + Embedded Figures)**
-   - Write the entire report in **formal written Chinese**.
-   - Use official / statistical bulletin style expressions.
-   - Avoid colloquial language, conversational tone, or subjective adjectives.
-   - Every key claim must be supported by extracted evidence.
-   - Embed charts inside relevant sections using:
-     `![Chart Title](file_path_with_suffix)`
-   - Chart captions must be written in **formal Chinese**.
+6. **报告撰写（正式中文 Markdown）**
+   - 章节建议：执行摘要、事件与传播、情绪与观点、风险研判、处置建议、跟踪指标。
+   - 每个核心结论都必须回链到证据（原文或数值）。
+   - 在对应章节嵌入图表：`![图表标题](file_path_with_suffix)`。
 
-7. **Figures List (MANDATORY)**
-   - Add a final "Figures List" section written in Chinese.
-   - Each item includes: figure number, English chart title, file path, supported section.
+7. **图表清单（必须）**
+   - 报告末尾添加“图表清单”：图号、标题、文件路径、支撑章节。
 
-8. **Output Requirements**
-   - Output a complete **Chinese Markdown report**.
-   - Save the report as a Markdown file using FileTools.
-   - Enclose final answer within <answer></answer> tags.
+8. **输出要求**
+   - 输出完整中文 Markdown 报告。
+   - 最终答案包裹在 <answer></answer> 标签中。
 """)

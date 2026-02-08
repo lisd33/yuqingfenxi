@@ -1,0 +1,1 @@
+workflow=yuqing_public_opinion_report; message={"goal": "请基于上传文件分析", "input_paths": [], "use_web": false, "out": "runs/64dc80a79049/report.md"}

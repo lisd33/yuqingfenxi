@@ -1,1 +1,0 @@
-{"approved": ["chart_1", "chart_3", "chart_4", "chart_5"], "rejected": [{"chart_id": "chart_2", "reason": "data missing", "table_fallback": {"title": "工业增加值与服务业生产指数月度对比", "rows": [["月份", "工业增加值 (%)", "服务业生产指数 (%)"], ["1月", 6.1, null], ["2月", 5.8, null], ["3月", 6.3, null], ["4月", 6.0, null], ["5月", 5.9, null], ["6月", 6.2, null]]}}]}

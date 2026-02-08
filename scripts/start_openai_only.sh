@@ -5,10 +5,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 : "${OPENAI_HOST:=0.0.0.0}"
-: "${OPENAI_PORT:=7001}"
+: "${OPENAI_PORT:=7002}"
 : "${OPENAI_COMPAT_API_KEY:=your-local-key}"
-: "${OPENAI_COMPAT_MODEL:=knowdeep-report}"
-: "${OPENAI_COMPAT_WORKFLOW_ID:=report_q4_financial}"
+: "${OPENAI_COMPAT_MODEL:=舆情分析-报告}"
+: "${OPENAI_COMPAT_WORKFLOW_ID:=yuqing_public_opinion_report}"
 : "${OPENAI_COMPAT_WEB_MODE:=auto}"
 
 export OPENAI_COMPAT_API_KEY

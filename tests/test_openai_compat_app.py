@@ -21,8 +21,8 @@ class OpenAICompatAppTests(unittest.TestCase):
 
         app = create_app(
             api_key="local-test-key",
-            default_model="knowdeep-report",
-            workflow_id="report_q4_financial",
+            default_model="舆情分析-报告",
+            workflow_id="yuqing_public_opinion_report",
             run_workflow=fake_run_workflow,
         )
         self.client = TestClient(app)
@@ -32,13 +32,13 @@ class OpenAICompatAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertIn("data", body)
-        self.assertEqual(body["data"][0]["id"], "knowdeep-report")
+        self.assertEqual(body["data"][0]["id"], "舆情分析-报告")
 
     def test_chat_completion_requires_api_key(self) -> None:
         response = self.client.post(
             "/v1/chat/completions",
             json={
-                "model": "knowdeep-report",
+                "model": "舆情分析-报告",
                 "messages": [{"role": "user", "content": "测试"}],
             },
         )
@@ -51,7 +51,7 @@ class OpenAICompatAppTests(unittest.TestCase):
             "/v1/chat/completions",
             headers={"Authorization": "Bearer local-test-key"},
             json={
-                "model": "knowdeep-report",
+                "model": "舆情分析-报告",
                 "messages": [
                     {"role": "system", "content": "你是助手"},
                     {"role": "user", "content": "生成报告"},
@@ -61,9 +61,9 @@ class OpenAICompatAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(body["object"], "chat.completion")
-        self.assertEqual(body["model"], "knowdeep-report")
+        self.assertEqual(body["model"], "舆情分析-报告")
         self.assertIn("choices", body)
-        self.assertIn("workflow=report_q4_financial", body["choices"][0]["message"]["content"])
+        self.assertIn("workflow=yuqing_public_opinion_report", body["choices"][0]["message"]["content"])
         self.assertIn("message=", body["choices"][0]["message"]["content"])
 
     def test_chat_completion_accepts_input_text_items(self) -> None:
@@ -71,7 +71,7 @@ class OpenAICompatAppTests(unittest.TestCase):
             "/v1/chat/completions",
             headers={"Authorization": "Bearer local-test-key"},
             json={
-                "model": "knowdeep-report",
+                "model": "舆情分析-报告",
                 "messages": [
                     {
                         "role": "user",
@@ -88,7 +88,7 @@ class OpenAICompatAppTests(unittest.TestCase):
             "/v1/chat/completions",
             headers={"Authorization": "Bearer local-test-key"},
             json={
-                "model": "knowdeep-report",
+                "model": "舆情分析-报告",
                 "messages": [{"role": "user", "content": "请分析 workspace/source_1.md 并生成报告"}],
             },
         )
@@ -104,7 +104,7 @@ class OpenAICompatAppTests(unittest.TestCase):
             "/v1/chat/completions",
             headers={"Authorization": "Bearer local-test-key"},
             json={
-                "model": "knowdeep-report",
+                "model": "舆情分析-报告",
                 "messages": [{"role": "user", "content": "请联网搜索并生成报告"}],
             },
         )
@@ -120,7 +120,7 @@ class OpenAICompatAppTests(unittest.TestCase):
             "/v1/chat/completions",
             headers={"Authorization": "Bearer local-test-key"},
             json={
-                "model": "knowdeep-report",
+                "model": "舆情分析-报告",
                 "messages": [{"role": "user", "content": "请分析并输出总结"}],
                 "files": [{"name": "report.pdf", "size": 12345}],
             },
@@ -136,7 +136,7 @@ class OpenAICompatAppTests(unittest.TestCase):
             "/v1/chat/completions",
             headers={"Authorization": "Bearer local-test-key"},
             json={
-                "model": "knowdeep-report",
+                "model": "舆情分析-报告",
                 "messages": [
                     {
                         "role": "user",
@@ -178,8 +178,8 @@ class OpenAICompatAppTests(unittest.TestCase):
 
             app = create_app(
                 api_key="local-test-key",
-                default_model="knowdeep-report",
-                workflow_id="report_q4_financial",
+                default_model="舆情分析-报告",
+                workflow_id="yuqing_public_opinion_report",
                 run_workflow=fake_run_workflow,
                 workspace_dir=workspace,
             )
@@ -189,7 +189,7 @@ class OpenAICompatAppTests(unittest.TestCase):
                 "/v1/chat/completions",
                 headers={"Authorization": "Bearer local-test-key"},
                 json={
-                    "model": "knowdeep-report",
+                    "model": "舆情分析-报告",
                     "messages": [{"role": "user", "content": "生成带图报告"}],
                 },
             )
@@ -232,8 +232,8 @@ class OpenAICompatAppTests(unittest.TestCase):
 
             app = create_app(
                 api_key="local-test-key",
-                default_model="knowdeep-report",
-                workflow_id="report_q4_financial",
+                default_model="舆情分析-报告",
+                workflow_id="yuqing_public_opinion_report",
                 run_workflow=fake_run_workflow,
                 workspace_dir=workspace,
             )
@@ -243,7 +243,7 @@ class OpenAICompatAppTests(unittest.TestCase):
                 "/v1/chat/completions",
                 headers={"Authorization": "Bearer local-test-key"},
                 json={
-                    "model": "knowdeep-report",
+                    "model": "舆情分析-报告",
                     "messages": [{"role": "user", "content": "生成带图报告"}],
                 },
             )
@@ -298,8 +298,8 @@ class OpenAICompatAppTests(unittest.TestCase):
 
             app = create_app(
                 api_key="local-test-key",
-                default_model="knowdeep-report",
-                workflow_id="report_q4_financial",
+                default_model="舆情分析-报告",
+                workflow_id="yuqing_public_opinion_report",
                 run_workflow=fake_run_workflow,
                 workspace_dir=workspace,
             )
@@ -309,7 +309,7 @@ class OpenAICompatAppTests(unittest.TestCase):
                 "/v1/chat/completions",
                 headers={"Authorization": "Bearer local-test-key"},
                 json={
-                    "model": "knowdeep-report",
+                    "model": "舆情分析-报告",
                     "messages": [{"role": "user", "content": "生成带图报告"}],
                 },
             )
@@ -353,8 +353,8 @@ class OpenAICompatAppTests(unittest.TestCase):
 
             app = create_app(
                 api_key="local-test-key",
-                default_model="knowdeep-report",
-                workflow_id="report_q4_financial",
+                default_model="舆情分析-报告",
+                workflow_id="yuqing_public_opinion_report",
                 run_workflow=fake_run_workflow,
                 workspace_dir=workspace,
             )
@@ -364,7 +364,7 @@ class OpenAICompatAppTests(unittest.TestCase):
                 "/v1/chat/completions",
                 headers={"Authorization": "Bearer local-test-key"},
                 json={
-                    "model": "knowdeep-report",
+                    "model": "舆情分析-报告",
                     "messages": [{"role": "user", "content": "生成报告"}],
                 },
             )
@@ -398,8 +398,8 @@ class OpenAICompatAppTests(unittest.TestCase):
 
             app = create_app(
                 api_key="local-test-key",
-                default_model="knowdeep-report",
-                workflow_id="report_q4_financial",
+                default_model="舆情分析-报告",
+                workflow_id="yuqing_public_opinion_report",
                 run_workflow=fake_run_workflow,
                 workspace_dir=workspace,
             )
@@ -409,7 +409,7 @@ class OpenAICompatAppTests(unittest.TestCase):
                 "/v1/chat/completions",
                 headers={"Authorization": "Bearer local-test-key"},
                 json={
-                    "model": "knowdeep-report",
+                    "model": "舆情分析-报告",
                     "messages": [{"role": "user", "content": "请根据上传文件生成报告"}],
                     "files": [{"name": "input.txt", "content": "这是上传文件内容"}],
                 },
@@ -437,8 +437,8 @@ class OpenAICompatAppTests(unittest.TestCase):
 
             app = create_app(
                 api_key="local-test-key",
-                default_model="knowdeep-report",
-                workflow_id="report_q4_financial",
+                default_model="舆情分析-报告",
+                workflow_id="yuqing_public_opinion_report",
                 run_workflow=fake_run_workflow,
                 workspace_dir=workspace,
             )
@@ -448,7 +448,7 @@ class OpenAICompatAppTests(unittest.TestCase):
                 "/v1/chat/completions",
                 headers={"Authorization": "Bearer local-test-key"},
                 json={
-                    "model": "knowdeep-report",
+                    "model": "舆情分析-报告",
                     "messages": [
                         {
                             "role": "user",
@@ -489,8 +489,8 @@ class OpenAICompatAppTests(unittest.TestCase):
 
             app = create_app(
                 api_key="local-test-key",
-                default_model="knowdeep-report",
-                workflow_id="report_q4_financial",
+                default_model="舆情分析-报告",
+                workflow_id="yuqing_public_opinion_report",
                 run_workflow=fake_run_workflow,
                 workspace_dir=workspace,
             )
@@ -500,7 +500,7 @@ class OpenAICompatAppTests(unittest.TestCase):
                 "/v1/chat/completions",
                 headers={"Authorization": "Bearer local-test-key"},
                 json={
-                    "model": "knowdeep-report",
+                    "model": "舆情分析-报告",
                     "messages": [
                         {
                             "role": "user",

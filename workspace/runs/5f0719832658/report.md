@@ -1,0 +1,1 @@
+workflow=yuqing_public_opinion_report; message={"goal": "请分析并输出总结", "input_paths": [], "use_web": false, "out": "runs/5f0719832658/report.md"}
